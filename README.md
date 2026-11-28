@@ -1,6 +1,6 @@
 # Revenue-optimal auctions for two additive bidders and two uniformly valued items
 
-This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. The Lean theorem `ShiftedAuction.mstar_optimality` formalizes the paper’s **Main Theorem** (v4, §1.3). It proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
+This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. The Lean theorem `ShiftedAuction.mstar_optimality` formalizes the paper’s **Main Theorem** (§1.3). It proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
 
 ## Reproduce the verification
 
