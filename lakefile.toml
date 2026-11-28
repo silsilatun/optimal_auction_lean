@@ -1,0 +1,11 @@
+name = "shifted_auction"
+version = "0.1.0"
+defaultTargets = ["ShiftedAuction"]
+
+[[require]]
+name = "matheconlib"
+git = "https://github.com/matheconlib/matheconlib.git"
+rev = "3b1ed649219d36f3d2a4a0806195240cce0b87b1"
+
+[[lean_lib]]
+name = "ShiftedAuction"

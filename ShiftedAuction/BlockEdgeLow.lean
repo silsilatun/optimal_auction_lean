@@ -1,0 +1,7 @@
+module
+public import ShiftedAuction.BlockEdgeSlice00
+public import ShiftedAuction.BlockEdgeSlice01
+public import ShiftedAuction.BlockEdgeSlice02
+public import ShiftedAuction.BlockEdgeSlice03
+public import ShiftedAuction.BlockEdgeSlice04
+public import ShiftedAuction.BlockEdgeSlice05

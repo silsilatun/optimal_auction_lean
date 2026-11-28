@@ -1,0 +1,125 @@
+import ShiftedAuction.Rows
+import ShiftedAuction.PolygonRows
+import ShiftedAuction.SliceLaw
+import Mathlib.Tactic
+
+/-! Signed area and edge integrals for a fixed winner's entire loser polygon.
+Area, trace, normalization, and the row tests all refer to the same functional. -/
+namespace ShiftedAuction.Rows
+noncomputable section
+open MeasureTheory Set
+
+structure FiberFamily where
+  top : ℝ
+  stop : ℝ → ℝ
+  left : ℝ → ℝ
+  edge : ℝ → ℝ
+  density : ℝ → ℝ → ℝ
+
+def FiberFamily.mass (R : FiberFamily) (t : ℝ) :=
+  rowMass (R.stop t) (R.left t) (R.edge t) (R.density t)
+
+def FiberFamily.test (R : FiberFamily) (φ : ℝ × ℝ → ℝ) (t : ℝ) :=
+  testedRow (R.stop t) (R.left t) (R.edge t) (R.density t) (fun x => φ (x,t))
+
+def FiberFamily.boundary (R : FiberFamily) (φ : ℝ × ℝ → ℝ) (t : ℝ) :=
+  R.left t*φ (0,t)-R.edge t*φ (R.stop t,t)
+
+/-- Almost-everywhere hypotheses allow an arbitrary representative of the
+density on the subdivision lines and an arbitrary exceptional set of rows. -/
+structure FiberFamily.Valid (R : FiberFamily) : Prop where
+  top_nonneg : 0 ≤ R.top
+  rows : ∀ᵐ t ∂volume.restrict (Ioc 0 R.top),
+    0 ≤ R.stop t ∧ 0 ≤ R.edge t ∧ 0 ≤ R.mass t ∧
+    IntervalIntegrable (R.density t) volume 0 (R.stop t) ∧
+    0 ≤ᵐ[volume.restrict (Ioc 0 (R.stop t))] R.density t
+  mass_integrable : IntervalIntegrable R.mass volume 0 R.top
+  test_integrable : ∀ φ : ℝ × ℝ → ℝ, Continuous φ →
+    IntervalIntegrable (R.test φ) volume 0 R.top
+
+private theorem testedRow_ae_nonpos {r left edge : ℝ} {d g : ℝ → ℝ}
+    (hr : 0 ≤ r) (hedge : 0 ≤ edge) (hm : 0 ≤ rowMass r left edge d)
+    (hd : IntervalIntegrable d volume 0 r) (hd₀ : 0 ≤ᵐ[volume.restrict (Ioc 0 r)] d)
+    (hc : Continuous g) (hmono : Monotone g) (h₀ : 0 ≤ g 0) :
+    testedRow r left edge d g ≤ 0 := by
+  have hLB : (∫ x in (0:ℝ)..r, d x)*g 0 ≤ ∫ x in (0:ℝ)..r, d x*g x := by
+    rw [← intervalIntegral.integral_mul_const,intervalIntegral.integral_of_le hr,intervalIntegral.integral_of_le hr]
+    apply integral_mono_ae (hd.mul_continuousOn continuousOn_const).1 (hd.mul_continuousOn hc.continuousOn).1
+    filter_upwards [hd₀,ae_restrict_mem measurableSet_Ioc] with x hx hx'
+    exact mul_le_mul_of_nonneg_left (hmono hx'.1.le) hx
+  have he := mul_le_mul_of_nonneg_left (hmono hr) hedge
+  have hM := mul_nonneg hm h₀
+  unfold rowMass at hM
+  unfold testedRow
+  linarith only [hLB,he,hM]
+
+theorem FiberFamily.normalized (R : FiberFamily) (hR : R.Valid) {φ : ℝ × ℝ → ℝ}
+    (hc : Continuous φ) (hm : Monotone φ) :
+    ∀ᵐ t ∂volume.restrict (Ioc 0 R.top), R.test φ t + R.mass t*φ (0,0) ≤ 0 := by
+  filter_upwards [hR.rows,ae_restrict_mem measurableSet_Ioc] with t ht hext
+  obtain ⟨hr,he,hmass,hd,hd₀⟩ := ht
+  have hline : Continuous (fun x : ℝ => φ (x,t)) := hc.comp (continuous_id.prodMk continuous_const)
+  have hshift := testedRow_sub_const (R.stop t) (R.left t) (R.edge t) (φ (0,0))
+    (R.density t) (fun x => φ (x,t)) hd hline.continuousOn
+  change testedRow _ _ _ _ _ + rowMass _ _ _ _ * _ ≤ _
+  rw [← hshift]
+  apply testedRow_ae_nonpos hr he hmass hd hd₀ (hline.sub continuous_const)
+  · intro x y hxy
+    exact sub_le_sub_right (hm (show (x,t) ≤ (y,t) from ⟨hxy,le_rfl⟩)) _
+  · exact sub_nonneg.mpr (hm (show ((0:ℝ),(0:ℝ)) ≤ (0,t) from ⟨le_rfl,hext.1.le⟩))
+
+def rowColumnAction (R C : FiberFamily) (φ : ℝ × ℝ → ℝ) :=
+  φ (0,0) + (∫ t in (0:ℝ)..R.top, R.test φ t) +
+    ∫ t in (0:ℝ)..C.top, C.test (fun q => φ q.swap) t
+
+theorem FiberFamily.test_const_one (R : FiberFamily) (t : ℝ) :
+    R.test (fun _ => 1) t = -R.mass t := by
+  simp only [test,mass,testedRow,rowMass,mul_one]; ring
+
+/-- Zero total mass and the one-dimensional inequalities imply the required
+sign on all continuous increasing tests, including non-normalized ones. -/
+theorem rowColumnAction_nonpos (R C : FiberFamily) (hR : R.Valid) (hC : C.Valid)
+    (hzero : rowColumnAction R C (fun _ => 1) = 0)
+    {φ : ℝ × ℝ → ℝ} (hc : Continuous φ) (hm : Monotone φ) : rowColumnAction R C φ ≤ 0 := by
+  have hs : Continuous (fun q : ℝ × ℝ => φ q.swap) := hc.comp continuous_swap
+  have hswap : Monotone (fun q : ℝ × ℝ => φ q.swap) :=
+    fun _ _ h => hm ⟨h.2,h.1⟩
+  have hone (A : FiberFamily) : (∫ t in (0:ℝ)..A.top, A.test (fun _ => 1) t) =
+      -(∫ t in (0:ℝ)..A.top, A.mass t) := by
+    simp only [FiberFamily.test_const_one,intervalIntegral.integral_neg]
+  change 1 + (∫ t in (0:ℝ)..R.top, R.test (fun _ => 1) t) +
+    (∫ t in (0:ℝ)..C.top, C.test (fun _ => 1) t) = 0 at hzero
+  rw [hone,hone] at hzero
+  apply loser_pairing_nonpos _ _ R.mass C.mass hR.top_nonneg hC.top_nonneg
+    (hR.test_integrable _ hc) (hC.test_integrable _ hs) hR.mass_integrable hC.mass_integrable
+    (R.normalized hR hc hm) (C.normalized hC hs hswap)
+  linarith
+
+/-- A Green identity supplies the zero mass used above by applying it to 1. -/
+theorem mass_from_slice_law {V L} (hlaw : HasSliceLaw V L) : L (fun _ => 1) = 0 := by
+  have hs := hlaw (fun _ => 1) ((LipschitzWith.const (1:ℝ)).weaken (by norm_num))
+  norm_num [squareFunctional] at hs
+  linarith
+
+/-- The row family generated by actual axis traces, in physical coordinates. -/
+def fieldRows (h : ℝ × ℝ) (S : ℝ × ℝ → ℝ × ℝ) (d : ℝ × ℝ → ℝ) : FiberFamily where
+  top := min (min 1 (h.2+1/3)) (h.1+h.2)
+  stop := rowEnd h.1 (h.1+h.2)
+  left t := (S (0,t)).1
+  edge t := edgeCharge h.1 (h.1+h.2) t (fun x => (S (x,t)).1)
+  density t x := d (x,t)
+
+def transposedField (S : ℝ × ℝ → ℝ × ℝ) (q : ℝ × ℝ) := (S q.swap).swap
+def transposedDensity (d : ℝ × ℝ → ℝ) (q : ℝ × ℝ) := d q.swap
+
+def losingAction (h : ℝ × ℝ) (S : ℝ × ℝ → ℝ × ℝ) (dR dC : ℝ × ℝ → ℝ) :=
+  rowColumnAction (fieldRows h S dR) (fieldRows h.swap (transposedField S) (transposedDensity dC))
+
+theorem losingAction_nonpos {h : ℝ × ℝ} {S : ℝ × ℝ → ℝ × ℝ} {dR dC : ℝ × ℝ → ℝ}
+    (hR : (fieldRows h S dR).Valid)
+    (hC : (fieldRows h.swap (transposedField S) (transposedDensity dC)).Valid)
+    (hzero : losingAction h S dR dC (fun _ => 1) = 0) : LoserNonpos (losingAction h S dR dC) :=
+  fun _ hc _ hm => rowColumnAction_nonpos _ _ hR hC hzero hc hm
+
+end
+end ShiftedAuction.Rows
