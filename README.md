@@ -1,6 +1,6 @@
-# Revenue-optimal auctions for two additive bidders and two uniformly valued items
+# Revenue-optimal auctions for two additive bidders with two uniformly valued items
 
-This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. The Lean theorem `ShiftedAuction.mstar_optimality` formalizes the paper’s **Main Theorem** (§1.3). It proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
+This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. The Lean theorem `ShiftedAuction.mstar_optimality` formalizes the paper’s **Main Theorem** (§1.2). It proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
 
 ## Reproduce the verification
 
@@ -32,7 +32,7 @@ For a standard Lake build, run `lake build +ShiftedAuction:olean` after the prep
 
 Each of two bidders has additive values for two items. The four item values are independent and uniform on $[c,c+1]$. An admissible direct mechanism has Borel-measurable allocations and payments, integrable payments, and nonnegative allocation probabilities that sum to at most one per item at each report profile. Each bidder must weakly prefer reporting both values truthfully against every report by the other bidder (dominant-strategy incentive compatibility). Truthful utility must be nonnegative at every type profile (ex-post individual rationality). For randomized mechanisms these utilities use allocations and payments averaged over the mechanism's internal randomness, conditional on reports. [Model and admissibility](ShiftedAuction/Model.lean)
 
-The candidate $`M_{\star}(c)`$ compares five outcomes. Either bidder can receive both items, each of the two splits gives one item to each bidder, and the seller can keep both items. Scores equal reported welfare plus an outcome-specific adjustment. The adjustment is zero for either bundle allocation, $-1/3$ for either split, and $2c+\varepsilon$ for no sale. Here $\varepsilon=(\sqrt{4c^2+6}-2c)/3$ is the positive root of $3\varepsilon^2+4c\varepsilon=2$. The mechanism specifies a common tie-breaking rule and a payment for each bidder. [Allocation and payments](ShiftedAuction/Mechanism.lean) · [Reserve](ShiftedAuction/Threshold.lean)
+The candidate $`M^{*}(c)`$ compares five outcomes. Either bidder can receive both items, each of the two splits gives one item to each bidder, and the seller can keep both items. Scores equal reported welfare plus an outcome-specific adjustment. The adjustment is zero for either bundle allocation, $-1/3$ for either split, and $2c+\varepsilon$ for no sale. Here $\varepsilon=(\sqrt{4c^2+6}-2c)/3$ is the positive root of $3\varepsilon^2+4c\varepsilon=2$. The mechanism specifies a common tie-breaking rule and a payment for each bidder. [Allocation and payments](ShiftedAuction/Mechanism.lean) · [Reserve](ShiftedAuction/Threshold.lean)
 
 The sufficient threshold $`c_{\ast}`$ is given by
 
@@ -45,7 +45,7 @@ c_{\ast}=H-\frac{3}{H+\sqrt{H^2-9/2}}\simeq 7.93635342.
 For every $`c\ge c_{\ast}`$, the candidate is admissible and every admissible mechanism $M$ satisfies
 
 ```math
-\mathrm{Rev}(M)\le\mathrm{Rev}(M_{\star}(c))
+\mathrm{Rev}(M)\le\mathrm{Rev}(M^{*}(c))
 =2c+\frac{637}{810}+\frac{\varepsilon^3}{12}+\frac{3\varepsilon^5}{40}.
 ```
 
