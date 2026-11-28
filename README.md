@@ -1,6 +1,6 @@
 # Revenue-optimal auctions for two additive bidders and two uniformly valued items
 
-This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. Its main theorem, `ShiftedAuction.mstar_optimality`, proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
+This standalone Lean 4 project accompanies *Revenue-optimal auctions for two additive bidders with two uniformly valued items*. The Lean theorem `ShiftedAuction.mstar_optimality` formalizes the paper’s **Main Theorem** (v4, §1.3). It proves that a specified auction with a bundle reserve maximizes expected revenue for sufficiently large shifts of the uniform distribution. Competing mechanisms may withhold either item, randomize, and treat the bidders asymmetrically. [Theorem statement](ShiftedAuction/Main.lean) · [Proof](ShiftedAuction/Optimality.lean)
 
 ## Reproduce the verification
 
@@ -49,12 +49,12 @@ For every $`c\ge c_{\ast}`$, the candidate is admissible and every admissible me
 =2c+\frac{637}{810}+\frac{\varepsilon^3}{12}+\frac{3\varepsilon^5}{40}.
 ```
 
-The Lean definition of $`c_{\ast}`$ uses the exact expression. The theorem includes the endpoint $`c=c_{\ast}`$. [Threshold definitions](ShiftedAuction/Threshold.lean) · [Formal statement](ShiftedAuction/Main.lean)
+The Lean definition of $`c_{\ast}`$ uses the exact expression. The bound includes the endpoint $`c=c_{\ast}`$ and applies in particular for $c\ge 397/50=7.94$. [Threshold definitions](ShiftedAuction/Threshold.lean) · [Formal statement](ShiftedAuction/Main.lean)
 
 ## Guide to the proof
 
-1. The revenue identity expresses each bidder’s expected payment through truthful utility. A certificate then gives a revenue upper bound for any admissible mechanism and conditions under which the candidate attains it. [Revenue identity](ShiftedAuction/SquareRevenue.lean) · [Revenue comparison](ShiftedAuction/Certificate.lean)
+1. Lemma 2.4 expresses revenue in terms of truthful utilities. The Reduction Theorem (Theorem 3.5) gives conditions under which the candidate attains a revenue upper bound for all admissible mechanisms. [Revenue identity](ShiftedAuction/SquareRevenue.lean) · [Revenue comparison](ShiftedAuction/Certificate.lean)
 2. Fix the opponent’s type and partition the bidder’s type square into allocation regions. Integration by parts on these regions gives boundary contributions that cancel on shared edges. A separate construction treats the corner near the reserve. [Integration over the square](ShiftedAuction/SquareGluing.lean) · [Corner construction](ShiftedAuction/CornerSmallOpponent.lean)
-3. Where the candidate awards both items to one bidder, each component of the field is at least $-c$. This bound allows the revenue comparison to cover mechanisms that withhold items. The final proof combines the bound, integrability, the slice certificates, and the candidate’s revenue. [Component bound](ShiftedAuction/ReserveFloor.lean) · [Integrability](ShiftedAuction/PhysicalIntegrability.lean) · [Final proof](ShiftedAuction/Optimality.lean)
+3. Where the candidate awards both items to one bidder, each component of the field is at least $-c$. This bound allows the revenue comparison to cover mechanisms that withhold items. The paper verifies the field conditions in Theorem 7.17 and concludes the proof of the Main Theorem in §7.8. In Lean, `mstar_optimality` combines the floor bound, integrability, the slice certificates, and the candidate’s revenue. [Component bound](ShiftedAuction/ReserveFloor.lean) · [Integrability](ShiftedAuction/PhysicalIntegrability.lean) · [Final proof](ShiftedAuction/Optimality.lean)
 
-The revenue calculation starts with $2c+637/810$ for the candidate without a reserve and adds the exact gain from introducing the reserve. The paper's separate Proposition 1.1 asserts that the no-reserve candidate is optimal among mechanisms that always sell both items, for every $c\ge 0$. The code proves the revenue of that candidate. Proposition 1.1's upper bound over all such mechanisms and the paper's further relaxation to gradient constraints lie outside the scope of the public theorem above. [No-reserve revenue](ShiftedAuction/SumDistribution.lean) · [Reserve increment](ShiftedAuction/ReserveRevenue.lean)
+Lemma 2.8 gives the no-reserve revenue of $2c+637/810$ for $c\ge 0$. Proposition 2.7(c) gives the revenue with the reserve for $c\ge 5/4$. The corresponding Lean declarations are `mustSell_candidate_revenue` and `mstar_revenue`. [No-reserve revenue](ShiftedAuction/SumDistribution.lean) · [Revenue with the reserve](ShiftedAuction/ReserveRevenue.lean)
